@@ -1,8 +1,8 @@
 {
   "id": "cbb1fe80-96aa-11ed-9972-4f669f2d96bd",
   "cellIndex": "8719432c6ffffff",
-  "cellActiveDeviceCount": 0,
-  "cellAvgDataQuality": null,
+  "cellActiveDeviceCount": 1,
+  "cellAvgDataQuality": 31,
   "cellCenter": {
     "lat": 52.25358,
     "lon": -0.26465
@@ -19,8 +19,9 @@
   },
   "profile": "H1",
   "metrics": {
-    "qod_score": 37,
-    "ts": "2026-11-29T00:00:00Z",
+    "qod_score": 31,
+    "pol_reason": "NO_LOCATION_DATA",
+    "ts": "2026-11-30T00:00:00Z",
     "has_wallet": true
   },
   "timezone": "Europe/London",
@@ -30,21 +31,21 @@
   "photo_count": 0,
   "has_photos": false,
   "isActive": true,
-  "lastWeatherStationActivity": "2026-12-01T00:58:38Z",
+  "lastWeatherStationActivity": "2026-12-01T18:32:12Z",
   "current_weather": {
-    "timestamp": "2026-12-01T00:58:38Z",
-    "temperature": 11.2,
-    "humidity": 94,
-    "wind_speed": 4.2,
-    "wind_gust": 6.1,
-    "wind_direction": 196,
+    "timestamp": "2026-12-01T18:32:12Z",
+    "temperature": 14.3,
+    "humidity": 93,
+    "wind_speed": 4.1,
+    "wind_gust": 5.9,
+    "wind_direction": 190,
     "solar_irradiance": 0,
     "uv_index": 0,
     "precipitation": 0,
-    "pressure": 1014.4,
+    "pressure": 1012.8,
     "icon": "partly-cloudy-night",
     "precipitation_accumulated": 0,
-    "dew_point": 10.269734482801894,
-    "feels_like": 11.2
+    "dew_point": 13.182931822414645,
+    "feels_like": 14.3
   }
 }
