@@ -1,8 +1,8 @@
 {
   "id": "cbb1fe80-96aa-11ed-9972-4f669f2d96bd",
   "cellIndex": "8719432c6ffffff",
-  "cellActiveDeviceCount": 0,
-  "cellAvgDataQuality": null,
+  "cellActiveDeviceCount": 1,
+  "cellAvgDataQuality": 87,
   "cellCenter": {
     "lat": 52.25352,
     "lon": -0.26454
@@ -30,21 +30,21 @@
   "photo_count": 0,
   "has_photos": false,
   "isActive": true,
-  "lastWeatherStationActivity": "2026-12-07T00:52:14Z",
+  "lastWeatherStationActivity": "2026-12-07T09:26:02Z",
   "current_weather": {
-    "timestamp": "2026-12-07T00:52:14Z",
-    "temperature": 7.6,
+    "timestamp": "2026-12-07T09:26:02Z",
+    "temperature": 8,
     "humidity": 99,
     "wind_speed": 0,
     "wind_gust": 0,
     "wind_direction": 264,
-    "solar_irradiance": 0,
+    "solar_irradiance": 16.139344262295083,
     "uv_index": 0,
     "precipitation": 0,
-    "pressure": 1039,
-    "icon": "partly-cloudy-night",
+    "pressure": 1038.4,
+    "icon": "partly-cloudy-day",
     "precipitation_accumulated": 0,
-    "dew_point": 7.452694440200431,
-    "feels_like": 7.6
+    "dew_point": 7.852224029482077,
+    "feels_like": 8
   }
 }
