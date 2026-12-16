@@ -2,10 +2,10 @@
   "id": "cbb1fe80-96aa-11ed-9972-4f669f2d96bd",
   "cellIndex": "8719432c6ffffff",
   "cellActiveDeviceCount": 1,
-  "cellAvgDataQuality": 83,
+  "cellAvgDataQuality": 81,
   "cellCenter": {
-    "lat": 52.2535,
-    "lon": -0.2646
+    "lat": 52.25351,
+    "lon": -0.26456
   },
   "address": "Little Paxton, GB",
   "name": "Acrobatic Navy Ozone",
@@ -19,8 +19,8 @@
   },
   "profile": "H1",
   "metrics": {
-    "qod_score": 83,
-    "ts": "2026-12-14T00:00:00Z",
+    "qod_score": 81,
+    "ts": "2026-12-15T00:00:00Z",
     "has_wallet": true
   },
   "timezone": "Europe/London",
@@ -30,21 +30,21 @@
   "photo_count": 0,
   "has_photos": false,
   "isActive": true,
-  "lastWeatherStationActivity": "2026-12-16T03:21:35Z",
+  "lastWeatherStationActivity": "2026-12-16T22:43:44Z",
   "current_weather": {
-    "timestamp": "2026-12-16T03:21:35Z",
-    "temperature": 12.4,
-    "humidity": 89,
-    "wind_speed": 4.5,
-    "wind_gust": 6.5,
-    "wind_direction": 222,
+    "timestamp": "2026-12-16T22:43:44Z",
+    "temperature": 5.7,
+    "humidity": 99,
+    "wind_speed": 0,
+    "wind_gust": 0,
+    "wind_direction": 312,
     "solar_irradiance": 0,
     "uv_index": 0,
     "precipitation": 0,
-    "pressure": 1012.4,
+    "pressure": 1008.4,
     "icon": "partly-cloudy-night",
-    "precipitation_accumulated": 0,
-    "dew_point": 10.637150071695928,
-    "feels_like": 12.4
+    "precipitation_accumulated": 9.91,
+    "dew_point": 5.554918656045275,
+    "feels_like": 5.7
   }
 }
