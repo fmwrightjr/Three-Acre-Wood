@@ -4,8 +4,8 @@
   "cellActiveDeviceCount": 1,
   "cellAvgDataQuality": 84,
   "cellCenter": {
-    "lat": 52.25351,
-    "lon": -0.26456
+    "lat": 52.25349,
+    "lon": -0.26461
   },
   "address": "Little Paxton, GB",
   "name": "Acrobatic Navy Ozone",
@@ -30,21 +30,21 @@
   "photo_count": 0,
   "has_photos": false,
   "isActive": true,
-  "lastWeatherStationActivity": "2026-12-17T16:12:29Z",
+  "lastWeatherStationActivity": "2026-12-17T20:51:58Z",
   "current_weather": {
-    "timestamp": "2026-12-17T16:12:29Z",
-    "temperature": 9.4,
-    "humidity": 87,
-    "wind_speed": 3.6,
-    "wind_gust": 5.2,
-    "wind_direction": 228,
-    "solar_irradiance": 0.040983606557377046,
+    "timestamp": "2026-12-17T20:51:58Z",
+    "temperature": 7.8,
+    "humidity": 92,
+    "wind_speed": 2.7,
+    "wind_gust": 5,
+    "wind_direction": 210,
+    "solar_irradiance": 0,
     "uv_index": 0,
     "precipitation": 0,
-    "pressure": 1000.8,
+    "pressure": 997.7,
     "icon": "partly-cloudy-night",
     "precipitation_accumulated": 0,
-    "dew_point": 7.345091006692154,
-    "feels_like": 7.446807404937024
+    "dew_point": 6.581174300625492,
+    "feels_like": 6.057603006338433
   }
 }
