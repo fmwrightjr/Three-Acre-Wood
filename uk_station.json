@@ -30,21 +30,21 @@
   "photo_count": 0,
   "has_photos": false,
   "isActive": true,
-  "lastWeatherStationActivity": "2026-12-28T23:37:39Z",
+  "lastWeatherStationActivity": "2026-12-29T05:52:25Z",
   "current_weather": {
-    "timestamp": "2026-12-28T23:37:39Z",
-    "temperature": 6.4,
-    "humidity": 88,
-    "wind_speed": 1.8,
-    "wind_gust": 3.1,
-    "wind_direction": 222,
+    "timestamp": "2026-12-29T05:52:25Z",
+    "temperature": 7.8,
+    "humidity": 85,
+    "wind_speed": 2,
+    "wind_gust": 3.6,
+    "wind_direction": 204,
     "solar_irradiance": 0,
     "uv_index": 0,
     "precipitation": 0,
-    "pressure": 1019.3,
+    "pressure": 1015.8,
     "icon": "partly-cloudy-night",
     "precipitation_accumulated": 0,
-    "dew_point": 4.556900999762629,
-    "feels_like": 5.18707979967494
+    "dew_point": 5.435294416714377,
+    "feels_like": 6.6159741183325895
   }
 }
