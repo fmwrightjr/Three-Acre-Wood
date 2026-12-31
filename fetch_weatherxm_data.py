@@ -17,8 +17,9 @@ HOW TO USE (Mac):
    on screen — that's normal, just type it and press Enter.
 
 Each time you run it, it fetches the last 7 days of readings and adds
-any new rows to weatherxm_data.csv in the same folder (it won't
-duplicate rows you already have).
+any new rows to weatherxm_data.csv in the same folder. Hours you already
+have are refreshed rather than duplicated, because the current hour's
+reading keeps changing until the hour is over.
 """
 
 import requests
@@ -26,7 +27,7 @@ import csv
 import json
 import os
 import getpass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 BASE_URL = "https://api.weatherxm.com/api/v1"
 DEVICE_ID = "39a1f050-1e04-11ed-960f-d7d4cf200cc9"  # Uneven Fawn Anemometer (Stanardsville)
@@ -39,6 +40,10 @@ DAYS_TO_FETCH = 7  # WeatherXM only keeps ~7 days of history available
 UK_DEVICE_ID = "cbb1fe80-96aa-11ed-9972-4f669f2d96bd"  # Acrobatic Navy Ozone, Huntingdon UK
 UK_CELL_INDEX = "8719432c6ffffff"
 UK_STATION_FILE = "uk_station.json"
+
+# Records when we last reached WeatherXM, so the page can tell whether the
+# station is offline or this script simply hasn't run for a while.
+CHECK_FILE = "station_check.json"
 
 
 def login():
@@ -64,7 +69,7 @@ def login():
 
 
 def fetch_day(token: str, day: date):
-    """Fetch one day of readings for the station."""
+    """Fetch one day of readings. Returns None if the request failed."""
     url = f"{BASE_URL}/me/devices/{DEVICE_ID}/history"
     headers = {"Authorization": f"Bearer {token}"}
     params = {"fromDate": day.isoformat(), "toDate": day.isoformat()}
@@ -73,7 +78,7 @@ def fetch_day(token: str, day: date):
 
     if response.status_code != 200:
         print(f"  -> Request failed for {day}: {response.status_code} {response.text[:200]}")
-        return []
+        return None
 
     data = response.json()
     # The API returns a day-level record with a nested "hourly" list of
@@ -109,40 +114,47 @@ def fetch_uk_station():
 
 def load_existing_rows():
     if not os.path.exists(CSV_FILE):
-        return [], set(), []
+        return [], []
     with open(CSV_FILE, newline="") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
         fieldnames = reader.fieldnames or []
-    timestamps = {row.get("timestamp") for row in rows if row.get("timestamp")}
-    return rows, timestamps, fieldnames
+    return rows, fieldnames
 
 
 def main():
     token = login()
     print("\nLogged in successfully. Fetching data...\n")
 
-    existing_rows, existing_timestamps, existing_fields = load_existing_rows()
-    new_rows = []
+    existing_rows, existing_fields = load_existing_rows()
+    rows_by_time = {row["timestamp"]: row for row in existing_rows if row.get("timestamp")}
+    count_before = len(rows_by_time)
     all_keys = set(existing_fields)
+    reached_weatherxm = False
 
     for i in range(DAYS_TO_FETCH):
         day = date.today() - timedelta(days=i)
         print(f"Fetching {day} ...")
         readings = fetch_day(token, day)
+        if readings is None:
+            continue
+        if i == 0:
+            reached_weatherxm = True
 
         for r in readings:
             if not isinstance(r, dict):
                 continue
             ts = r.get("timestamp") or r.get("date") or r.get("time")
-            if ts and ts not in existing_timestamps:
-                if not r.get("timestamp") and ts:
-                    r["timestamp"] = ts
-                new_rows.append(r)
-                existing_timestamps.add(ts)
+            if ts:
+                r["timestamp"] = ts
+                rows_by_time[ts] = {**rows_by_time.get(ts, {}), **r}
                 all_keys.update(r.keys())
 
-    if not new_rows and not existing_rows:
+    if reached_weatherxm:
+        with open(CHECK_FILE, "w") as f:
+            json.dump({"checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, f)
+
+    if not rows_by_time:
         print("\nNo data returned. Double check the device ID and that your")
         print("account has access to this station's history.")
         return
@@ -152,10 +164,9 @@ def main():
     with open(CSV_FILE, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()
-        writer.writerows(existing_rows)
-        writer.writerows(new_rows)
+        writer.writerows(rows_by_time.values())
 
-    print(f"\nDone. Added {len(new_rows)} new rows. Total rows in {CSV_FILE}: {len(existing_rows) + len(new_rows)}.")
+    print(f"\nDone. Added {len(rows_by_time) - count_before} new rows. Total rows in {CSV_FILE}: {len(rows_by_time)}.")
 
     print("\nFetching UK comparison station (Acrobatic Navy Ozone)...")
     uk_data = fetch_uk_station()
