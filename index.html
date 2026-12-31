@@ -356,7 +356,7 @@
     <div class="chart-card">
       <h3>Precipitation totals (in)</h3>
       <div class="precip-totals" id="precipTotals"></div>
-      <h3 id="precipTitle" style="margin-top: 4px;">Precipitation accumulation (in, resets daily)</h3>
+      <h3 id="precipTitle" style="margin-top: 4px;">Precipitation per hour (in)</h3>
       <div class="chart-canvas-wrap"><canvas id="chartPrecip" width="700" height="220"></canvas></div>
     </div>
   </section>
@@ -427,6 +427,7 @@ Papa.parse('weatherxm_data.csv', {
     let rows = results.data.filter(r => r.timestamp);
     if (!rows.length) { showError(); return; }
     rows.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+    addHourlyRain(rows);
     allRows = rows;
     renderAll();
     renderStatus(new Date(rows[rows.length - 1].timestamp));
@@ -557,6 +558,21 @@ function summariseDays(rows) {
   });
 }
 
+// Rain that fell in each hour, worked out from the station's running daily
+// total. Compared with the highest total so far that day, so a stray dip in
+// the total can't be counted twice. Hours add up to the daily totals.
+function addHourlyRain(rows) {
+  let day = null, highest = 0;
+  rows.forEach(r => {
+    const key = stationDay.format(new Date(r.timestamp));
+    if (key !== day) { day = key; highest = 0; }
+    const total = parseFloat(r.precipitation_accumulated);
+    if (isNaN(total)) { r.rain_hour = null; return; }
+    r.rain_hour = Math.max(0, total - highest);
+    highest = Math.max(highest, total);
+  });
+}
+
 function renderCharts() {
   const daily = currentRange === '30' || currentRange === 'all';
   let rows = withGaps(allRows);
@@ -583,7 +599,7 @@ function setNotes(note, precipTitle) {
 }
 
 function drawHourly(rows) {
-  setNotes('Hourly readings pulled from the station\'s own record', 'Precipitation accumulation (in, resets daily)');
+  setNotes('Hourly readings pulled from the station\'s own record', 'Precipitation per hour (in)');
   const labels = rows.map(r => fmtTime(r.timestamp));
   const col = f => rows.map(f);
   buildChart('chartTemp', labels, [
@@ -597,8 +613,8 @@ function drawHourly(rows) {
   ]);
   buildChart('chartPressure', labels, [line('Pressure', col(r => round(hpaToInHg(r.pressure), 2)), AMBER, filled(AMBER_DIM))]);
   buildChart('chartPrecip', labels, [
-    line('Accumulated (resets daily)', col(r => round(mmToIn(r.precipitation_accumulated), 3)), BLUE, { ...filled(BLUE_DIM), stepped: 'before' })
-  ]);
+    { label: 'Hourly rain', data: col(r => round(mmToIn(r.rain_hour), 2)), backgroundColor: BLUE }
+  ], 'bar');
 }
 
 function drawDaily(days) {
