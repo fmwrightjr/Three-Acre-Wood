@@ -2,12 +2,17 @@ name: Update WeatherXM data
 
 on:
   schedule:
-    # Runs at minute 0 of every hour (UTC time)
-    - cron: '0 * * * *'
+    # Three tries an hour, avoiding minute 0, when GitHub is busiest and
+    # most likely to delay or skip scheduled runs.
+    - cron: '11,31,51 * * * *'
   workflow_dispatch: {}  # lets you also trigger it manually from GitHub's website
 
 permissions:
   contents: write
+
+# Never let two updates run at the same time.
+concurrency:
+  group: update-data
 
 jobs:
   update-data:
@@ -34,6 +39,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add weatherxm_data.csv uk_station.json
+          git add weatherxm_data.csv '*.json'
           git diff --quiet --cached || git commit -m "Update weather data"
           git push
