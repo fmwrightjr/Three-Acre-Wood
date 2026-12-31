@@ -435,11 +435,49 @@ Papa.parse('weatherxm_data.csv', {
   error: function() { showError(); }
 });
 
-// Second, public station (current conditions only, no history/charts).
-fetch('uk_station.json')
-  .then(res => res.ok ? res.json() : null)
-  .then(device => { if (device) renderUkStation(device); })
-  .catch(() => {}); // quietly skip if unavailable — main station still works
+// Live conditions, read straight from WeatherXM's public feed (no login) when
+// the page opens and every 5 minutes after. If the feed can't be reached, the
+// page falls back to the saved files. The charts always use the saved file.
+const LIVE_URL = 'https://api.weatherxm.com/api/v1/cells/';
+const HOME_STATION = { cell: '872a8cd41ffffff', id: '39a1f050-1e04-11ed-960f-d7d4cf200cc9' };
+const UK_STATION = { cell: '8719432c6ffffff', id: 'cbb1fe80-96aa-11ed-9972-4f669f2d96bd' };
+let liveReading = null;
+
+async function fetchLive(station) {
+  const res = await fetch(`${LIVE_URL}${station.cell}/devices`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Live feed returned ' + res.status);
+  const device = (await res.json()).find(d => d.id === station.id);
+  if (!device || !device.current_weather || !device.current_weather.timestamp) throw new Error('Station not in live feed');
+  return device;
+}
+
+function refreshLive() {
+  fetchLive(HOME_STATION).then(device => {
+    liveReading = device.current_weather;
+    renderNow();
+    const age = Date.now() - new Date(liveReading.timestamp);
+    if (age <= 3 * HOUR) setStatus('online', 'Station online');
+    else setStatus('offline', 'Station offline');
+  }).catch(() => {});
+
+  fetchLive(UK_STATION).then(renderUkStation).catch(() => {
+    if (document.getElementById('ukCard').style.display === 'block') return;
+    fetch('uk_station.json')
+      .then(res => res.ok ? res.json() : null)
+      .then(device => { if (device) renderUkStation(device); })
+      .catch(() => {});
+  });
+}
+
+// Show whichever is newer: the live reading or the last saved one.
+function renderNow() {
+  const saved = allRows[allRows.length - 1];
+  const useLive = liveReading && (!saved || new Date(liveReading.timestamp) > new Date(saved.timestamp));
+  const latest = useLive ? liveReading : saved;
+  if (!latest) return;
+  renderCurrent(latest);
+  if (saved) renderPrecipTotals(useLive ? [...allRows, liveReading] : allRows);
+}
 
 function renderUkStation(device) {
   // The exact shape of this public endpoint's weather data wasn't
@@ -491,8 +529,7 @@ document.getElementById('rangeButtons').addEventListener('click', e => {
 });
 
 function renderAll() {
-  renderCurrent(allRows[allRows.length - 1]);
-  renderPrecipTotals(allRows);
+  renderNow();
   renderCharts();
 }
 
@@ -516,6 +553,10 @@ async function renderStatus(lastReading) {
   } else if (readingAge <= 3 * HOUR || (checkedAt && now - checkedAt <= 12 * HOUR)) {
     state = 'online'; text = 'Station online';
   }
+  if (!liveReading) setStatus(state, text); // the live feed knows better
+}
+
+function setStatus(state, text) {
   document.getElementById('statusDot').className = 'dot ' + (state === 'online' ? '' : state);
   document.getElementById('statusText').textContent = text;
 }
@@ -743,6 +784,8 @@ function titleCase(s) {
 function showError() {
   document.getElementById('loadError').style.display = 'block';
 }
+refreshLive();
+setInterval(refreshLive, 5 * 60 * 1000);
 </script>
 
 </body>
